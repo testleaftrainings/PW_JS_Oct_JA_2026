@@ -1,0 +1,365 @@
+Q1.What are the four main OOP principles? Explain how each one can be used in a test automation framework?
+
+ENCAPSULATION:
+--------------
+
+Helps to keep locators and page actions inside Page Object classes instead of exposing them directly to tests. That improves maintainability because tests only call
+methods like login() instead of interacting with raw locators.
+
+   Example:
+ 
+   class LoginPage {
+     private username = '#username';
+
+     async login(user: string) {
+       await this.page.locator(this.username).fill(user);
+     }
+   }
+----------------------------------------------------------------------------
+
+INHERITANCE:
+------------
+
+Helps reuse common functionality through a BasePage, like click, wait, or
+navigation methods, which child pages can inherit.
+
+   Example:
+   
+   class BasePage {
+     async click(locator: string) {
+       await this.page.locator(locator).click();
+     }
+   }
+
+   class LoginPage extends BasePage {}
+----------------------------------------------------------------------------
+
+POLYMORPHISM:
+-------------
+
+Gives flexibility—for example, the same login() method can support
+username/password login or token-based login with different implementations.
+
+   Example:
+   
+   login(user: string, pass: string)
+   login(token: string)
+----------------------------------------------------------------------------
+
+ABSTRACTION:
+------------
+
+Hides implementation complexity from tests. Instead of tests knowing locator
+details, they simply call business-level methods.
+
+   Example:
+   
+   await loginPage.login('admin', 'pass');
+  
+
+This keeps tests clean, reusable, and easier to maintain in large frameworks.
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Q2. What is Inheritance in OOP? how it avoids code duplication?  
+
+Inheritance allows one class to reuse the properties and methods of another class. In automation frameworks, page classes extend a BasePage to reuse common 
+methods like click(), fill(), and wait(), which avoids writing the same code in every page class.
+
+          BasePage
+          --------
+          click()
+          fill()
+          wait()
+               ▲
+        -------------------
+        |        |        |
+   LoginPage HomePage CartPage
+      login()  search() checkout()
+
+All child classes share the common methods from BasePage, which eliminates code duplication and keeps the framework easy to maintain.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Q3. What is a constructor in a class?
+   Why is it commonly used in Page Object Model classes?
+
+   A constructor is a special method in a class that is automatically executed when an object of that class is created.
+
+   Example
+   class LoginPage {
+
+
+   constructor(page:Page){
+   this.page = page
+    }
+
+    }
+
+
+   They are used in POM to:
+
+   Initialize the Playwright page object
+   Initialize locators
+   Setup dependencies required for the page
+  
+   Example:
+
+   constructor(page){
+   this.page = page
+   this.username = page.locator('#username')
+   }
+
+so, Each Page Object receives the same browser page instance.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Q4. In an automation framework, why would you make locators or methods private inside a Page Object class?
+
+ Locators are usually made private to enforce encapsulation.
+
+ Reasons:
+ Prevent direct access from test files
+ Ensure locators are used only through page methods
+ Reduce accidental misuse
+ Improve maintainability
+
+Example:
+
+class LoginPage {
+
+ private usernameField
+ private passwordField
+
+ async login(user, pass){
+   await this.usernameField.fill(user)
+ }
+}
+
+
+Tests should call:
+loginPage.login()
+
+Not
+page.locator('#username')
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Q5. If two pages share similar functionality such as:
+
+search()
+logout()
+navigation menu
+How would you reuse this logic using POM?
+
+Shared functionality can be extracted into a BasePage or component class.
+
+Example
+Create BasePage:
+
+class BasePage {
+
+ async search(text){
+ }
+
+ async logout(){
+ }
+
+}
+
+Other pages extend it:
+
+class DashboardPage extends BasePage {}
+class ProductsPage extends BasePage {}
+
+Avoid duplicate code.
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Q6. what is the difference between Abstract class and interface
+
+
+
+| Abstract Class                                    | Interface                                                                            |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Can have implemented methods and abstract methods | Only defines method/property contracts (no method implementation in the basic sense) |
+| Can have constructors                             | Cannot have constructors                                                             |
+| A class **extends** an abstract class             | A class **implements** an interface                                                  |
+| Used to share common code                         | Used to define a common contract                                                     |
+| Supports code reuse                               | Focuses on behavior, not implementation                                              |
+
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Q7. What is the difference between super and this keyword?
+
+this(current class)
+-------------------
+
+class LoginPage {
+
+    constructor(private page: Page) {}
+
+    async login() {
+        await this.page.click("#login");
+    }
+}
+
+this.page refers to the current LoginPage object.
+
+
+super (Parent Class)
+--------------------
+
+class BasePage {
+
+    async click(locator) {
+        await locator.click();
+    }
+
+}
+
+class LoginPage extends BasePage {
+
+    async login() {
+        super.click(this.page.locator("#login"));
+    }
+
+}
+
+super.click() calls the click() method from BasePage.
+
+
+| **`this`**                                                      | **`super`**                                             |
+| --------------------------------------------------------------- | ------------------------------------------------------- |
+| Refers to the **current class object**.                         | Refers to the **parent (base) class object**.           |
+| Used to access current class variables and methods.             | Used to access parent class variables and methods.      |
+| Can call the current class constructor using `this()`.          | Can call the parent class constructor using `super()`.  |
+| Used within the same class.                                     | Used only in a child class that extends a parent class. |
+| Example: `this.page.click()`                                    | Example: `super.click()`                                |
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Q8.You are developing a Playwright utility function to search for a customer. The customer name is 
+mandatory, but the customer city is optional because sometimes the search needs to be performed only
+by name.
+How would you design this function so that the city parameter is optional? What should happen when 
+the city is not provided?
+
+function searchCustomer(name: string, city?: string) {
+
+    if (city) {
+        console.log(`Searching for ${name} in ${city}`);
+    } else {
+        console.log(`Searching for ${name}`);
+    }
+}
+
+searchCustomer("John");
+searchCustomer("John", "Chennai");
+
+
+Output:
+Searching for John
+Searching for John in Chennai
+-------------------------------------------------------------------------------------------------------------------------------------------------
+
+Q9: You're testing a login flow with 50 different user accounts (admin, guest,
+viewer, editor, etc.). Writing 50 separate tests or hardcoding credentials
+inside each test is not maintainable. How would data parameterization help here?
+Explain the benefits and show a practical example using Playwright's test.each()
+or a data file.
+
+A: I would use data parameterization so the same login test runs with multiple
+user accounts using one reusable test flow. It improves maintainability, reduces
+duplicate code, and makes adding new users as simple as updating a data file.
+It also gives better coverage because we can validate different roles
+consistently.
+
+Example:
+------------------------------------------------------------------
+import { test, expect } from '@playwright/test';
+
+const users = [
+  { role: 'admin', username: 'admin1', password: 'pass1' },
+  { role: 'guest', username: 'guest1', password: 'pass2' },
+  { role: 'viewer', username: 'viewer1', password: 'pass3' }
+];
+
+users.forEach(user => {
+  test(`Login as ${user.role}`, async ({ page }) => {
+    await page.goto('/login');
+    await page.fill('#username', user.username);
+    await page.fill('#password', user.password);
+    await page.click('#login');
+    await expect(page).toHaveURL(/dashboard/);
+  });
+});
+
+
+In real projects, I'd usually keep this data in JSON or CSV instead of
+hardcoding.
+
+Interviewer tip: They are checking whether you understand scalable test design,
+reusability, and data-driven testing in Playwright.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Q10: Your team is deciding between JSON and CSV for storing test data. You have
+nested data structures (like an order with multiple line items) and also flat
+data (like 50 login credentials). Compare JSON vs CSV for: readability,
+maintainability, support for complex data types, and ease of use in Playwright.
+Which one would you choose for each scenario and why?
+
+A: I'd choose based on the data shape. For nested or relational data like orders
+with multiple line items, JSON is better because it supports objects, arrays,
+and hierarchy naturally. For flat bulk data like 1000 login credentials, CSV is
+better because its Excel-friendly, and easy for business users to
+maintain.
+
+JSON is stronger for readability in complex scenarios, maintainability of
+structured data, and direct import into Playwright as objects. CSV is simpler
+for tabular data, mass updates, and quick filtering or editing in Excel.
+
+So in this case, I'd use JSON for order/checkout scenarios and CSV for
+login/account datasets. In real frameworks, I often use both depending on the
+module.
+
+Interviewer tip: They want to know if you can choose the right tool
+pragmatically instead of forcing one format for every scenario.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Q11. You have two different payment gateways: Stripe and PayPal. Both need a processPayment(amount) method, but the implementation is completely different.  
+   How would you use Polymorphism to write a single test that works with any payment gateway without changing the test logic?
+
+   I would create a common interface or parent class with a processPayment() method, and then implement it differently for Stripe and PayPal. The test would work 
+   against the common contract instead of knowing gateway-specific details. That's polymorphism—the same method behaving differently based on the object passed.
+
+   Example:
+   
+   interface PaymentGateway {
+     processPayment(amount: number): Promise<void>;
+   }
+
+   class StripePayment implements PaymentGateway {
+     async processPayment(amount: number) {
+       console.log(`Processing ${amount} via Stripe`);
+     }
+   }
+
+   class PayPalPayment implements PaymentGateway {
+     async processPayment(amount: number) {
+       console.log(`Processing ${amount} via PayPal`);
+     }
+   }
+  
+   Single reusable test logic:
+   ---------------------------
+
+   async function executePayment(gateway: PaymentGateway) {
+     await gateway.processPayment(500);
+   }
+
+   await executePayment(new StripePayment());
+   await executePayment(new PayPalPayment());
+   
+  This keeps the test scalable because adding a new gateway like RazorPay later doesn't require changing the core test flow.
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------

@@ -1,0 +1,126 @@
+Data Parameterization.
+Inheritance, Abstraction, Polymorphism and interface
+
+Q1.What are the four main OOP principles? Explain how each one can be used in a test automation 
+framework?
+
+1.Encapsulation
+2.Inheritance
+3.Polymorphism-many+forms(method overloading (?) and method overriding)
+4.Abstraction
+
+
+//overloading
+class clickmethod{
+
+    click():void
+    click():void
+click(){
+    common method implementation
+}
+
+}
+
+
+//overriding
+
+class parent{
+
+login(){
+    log("admin login")
+}
+
+}
+
+class child extends parent{
+login(){
+    log("admin login")
+    super.login()
+}
+
+}
+
+let ch=new child()
+ch.login()//child class method with be implemented.
+
+
+Q2. What is Inheritance in OOP? how it avoids code duplication?
+
+Q3. What is a constructor in a class?
+
+Q4. In an automation framework, why would you make locators or methods private inside a Page 
+Object class?
+
+Q5. If two pages share similar functionality such as:
+
+search()
+logout()
+navigation menu
+How would you reuse this logic using POM?
+
+
+Q6. what is the difference between Abstract class and interface
+
+Q7. What is the difference between super and this keyword?
+
+Q8.You are developing a Playwright utility function to search for a customer. The customer name is 
+mandatory, but the customer city is optional because sometimes the search needs to be performed only
+by name.
+How would you design this function so that the city parameter is optional? What should happen when 
+the city is not provided?
+
+
+function searchCustomer(name:sting,city?:string){
+if(city){
+    log(city of customer)
+}else{
+    log(name of name)
+}
+}
+searchCustomer("john")
+
+
+Q9: You're testing a login flow with 50 different user accounts (admin, guest,
+viewer, editor, etc.). Writing 50 separate tests or hardcoding credentials
+inside each test is not maintainable. How would data parameterization help here?
+Explain the benefits and show a practical example using Playwright's test.each()
+or a data file.
+
+
+const users=[{role:'admin',username:'admin',password:'pass1'},
+{role:'guest',username:'admin',password:'pass2'},
+{role:'viewer',username:'admin',password:'pass3'}
+]
+
+users.forEach(user=>{
+
+    test('',async({page})=>{
+       await page.goto(url)
+       await page.fill('#username',user.username)
+       await page.fill('#username',user.password)
+       await page.click('#Login)
+    })
+
+})
+
+
+Q10: Your team is deciding between JSON and CSV for storing test data. You have
+nested data structures (like an order with multiple line items) and also flat
+data (like 50 login credentials). Compare JSON vs CSV for: readability,
+maintainability, support for complex data types, and ease of use in Playwright.
+Which one would you choose for each scenario and why?
+
+//nested json
+{key:value,
+key:{key:value
+
+}
+}
+
+
+
+
+Q11. You have two different payment gateways: Stripe and PayPal. Both need a processPayment(amount) method, 
+but the implementation is completely different.  
+How would you use Polymorphism to write a single test that works with any payment gateway without changing the test
+logic?
